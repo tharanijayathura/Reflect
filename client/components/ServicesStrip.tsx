@@ -1,12 +1,13 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
 import AssignmentReturnOutlinedIcon from '@mui/icons-material/AssignmentReturnOutlined';
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined';
-import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 
 const steps = [
   {
@@ -16,9 +17,9 @@ const steps = [
     description:
       'Complimentary shipping on all orders over Rs. 3,000. Real-time door-to-door tracking with instant SMS and WhatsApp notifications across Sri Lanka.',
     icon: LocalShippingOutlinedIcon,
-    highlights: ['Free over Rs. 3,000', '2–4 Business Days', 'Doorstep Real-time Tracking'],
+    highlights: ['Free over Rs. 3,000', '2–4 Business Days', 'Real-time Tracking'],
     image: '/images/t01.png',
-    accent: '#6c63ff',
+    stat: { value: '2–4', label: 'Day delivery' },
   },
   {
     number: '02',
@@ -27,9 +28,9 @@ const steps = [
     description:
       'Shop with 100% confidence. No card details or advance payments needed—simply inspect and settle when your courier hands over your package.',
     icon: PaymentsOutlinedIcon,
-    highlights: ['Pay Upon Arrival', 'No Card Required', 'Islandwide COD Coverage'],
+    highlights: ['Pay Upon Arrival', 'No Card Required', 'Islandwide COD'],
     image: '/images/t02.png',
-    accent: '#10b981',
+    stat: { value: '0', label: 'Advance payment' },
   },
   {
     number: '03',
@@ -38,9 +39,9 @@ const steps = [
     description:
       'Didn’t fit or want another style? Enjoy our smooth 7-day doorstep pickup exchange with zero hidden fees and no questions asked.',
     icon: AssignmentReturnOutlinedIcon,
-    highlights: ['7-Day Exchange Window', 'Home Courier Pickup', 'Instant Size Replacements'],
+    highlights: ['7-Day Exchange', 'Home Pickup', 'Instant Size Swaps'],
     image: '/images/t03.png',
-    accent: '#f59e0b',
+    stat: { value: '7', label: 'Day returns' },
   },
   {
     number: '04',
@@ -49,388 +50,442 @@ const steps = [
     description:
       'Engineered from 100% combed heavyweight cotton with reinforced neck ribbing and colorfast dyes that retain their shape and softness wash after wash.',
     icon: WorkspacePremiumOutlinedIcon,
-    highlights: ['100% Combed Cotton', 'Pre-Shrunk Fabrics', 'Shape-Retaining Collar'],
+    highlights: ['100% Combed Cotton', 'Pre-Shrunk', 'Shape-Retaining Collar'],
     image: '/images/t04.png',
-    accent: '#6c63ff',
+    stat: { value: '100%', label: 'Combed cotton' },
   },
 ];
 
+const ticker = ['Free delivery over Rs. 3,000', 'Cash on delivery', '7-day easy returns', '100% combed cotton', 'Islandwide shipping', 'Doorstep tracking'];
+
 export default function ServicesStrip() {
+  const [active, setActive] = useState(0);
+  const stepRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  // Highlight the step that sits in the middle of the viewport
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(Number((entry.target as HTMLElement).dataset.index));
+        });
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: 0 }
+    );
+    stepRefs.current.forEach((el) => el && observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const current = steps[active];
+
   return (
-    <section className="process-section">
-      <div className="process-container">
+    <section className="door">
+      <div className="door-glow door-glow--a" aria-hidden />
+      <div className="door-glow door-glow--b" aria-hidden />
+
+      <div className="door-container">
         {/* Header */}
-        <div className="process-header">
-          <div className="process-badge">
-            <span className="process-badge-dot" />
-            <span>Reflect Experience</span>
-          </div>
-          <h2 className="process-title">Good things, all the way to your door.</h2>
-          <p className="process-subtitle">
-            The little details that make shopping with Reflect feel effortless from browsing to unboxing.
-          </p>
+        <div className="door-header">
+          <span className="door-kicker">
+            <span className="door-kicker-dot" />
+            Reflect Experience
+          </span>
+          <h2 className="door-title">
+            Good things, all the way <span className="door-title-hl">to your door.</span>
+          </h2>
+          <p className="door-sub">The little details that make shopping with Reflect feel effortless — from browsing to unboxing.</p>
         </div>
 
-        {/* Alternating Steps List */}
-        <div className="process-timeline">
-          {steps.map((step, index) => {
-            const Icon = step.icon;
-            const isEven = index % 2 === 1;
+        <div className="door-body">
+          {/* Sticky visual (desktop) */}
+          <div className="door-visual-col">
+            <div className="door-visual">
+              {steps.map((s, i) => (
+                <Image
+                  key={s.number}
+                  src={s.image}
+                  alt={s.title}
+                  fill
+                  sizes="520px"
+                  className={`door-visual-img ${i === active ? 'is-active' : ''}`}
+                />
+              ))}
+              <div className="door-visual-shade" />
 
-            return (
-              <div
-                key={step.number}
-                className={`process-row ${isEven ? 'row-reverse' : ''}`}
-              >
-                {/* Content Block */}
-                <div className="process-content">
-                  <div className="content-meta">
-                    <span className="step-tag" style={{ color: step.accent, borderColor: `${step.accent}33`, background: `${step.accent}12` }}>
-                      {step.badge}
-                    </span>
-                    <div className="step-icon-wrap" style={{ background: `${step.accent}14`, color: step.accent }}>
-                      <Icon style={{ fontSize: '1.2rem' }} />
-                    </div>
-                  </div>
+              <span key={`n-${active}`} className="door-visual-num">{current.number}</span>
 
-                  <h3 className="step-title">{step.title}</h3>
-                  <p className="step-desc">{step.description}</p>
-
-                  <div className="step-highlights">
-                    {step.highlights.map((highlight) => (
-                      <div key={highlight} className="highlight-item">
-                        <CheckCircleOutlinedIcon style={{ fontSize: '0.95rem', color: step.accent }} />
-                        <span>{highlight}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Visual Block: Image fills rectangle + Giant White Number with Black Border inside */}
-                <div className="process-visual">
-                  <div className="visual-card">
-                    {/* Background image filling the entire rectangle */}
-                    <Image
-                      src={step.image}
-                      alt={`Reflect Step ${step.number} - ${step.title}`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 460px"
-                      className="visual-bg-image"
-                      priority={index < 2}
-                    />
-
-                    {/* Subtle Overlay to make the white text pop */}
-                    <div className="visual-overlay" />
-
-                    {/* Giant White Number with Crisp Black Border inside the image */}
-                    <div className="number-inside-image">
-                      {step.number}
-                    </div>
-
-                    {/* Corner Accent Badge */}
-                    <div className="visual-corner-badge">
-                      <span className="visual-corner-label">Step {step.number}</span>
-                      <ArrowForwardIcon style={{ fontSize: '0.8rem' }} />
-                    </div>
-                  </div>
-                </div>
+              <div className="door-visual-stat" key={`s-${active}`}>
+                <strong>{current.stat.value}</strong>
+                <span>{current.stat.label}</span>
               </div>
-            );
-          })}
+
+              <div className="door-visual-progress">
+                {steps.map((s, i) => (
+                  <span key={s.number} className={i <= active ? 'on' : ''} />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Steps */}
+          <div className="door-steps">
+            {steps.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <div
+                  key={s.number}
+                  data-index={i}
+                  ref={(el) => {
+                    stepRefs.current[i] = el;
+                  }}
+                  className={`door-step ${i === active ? 'is-active' : ''}`}
+                >
+                  {/* inline image for mobile/tablet */}
+                  <div className="door-step-media">
+                    <Image src={s.image} alt={s.title} fill sizes="92vw" className="door-step-media-img" />
+                    <span className="door-step-media-num">{s.number}</span>
+                  </div>
+
+                  <div className="door-step-head">
+                    <span className="door-step-icon">
+                      <Icon style={{ fontSize: '1.4rem' }} />
+                    </span>
+                    <span className="door-step-badge">{s.badge}</span>
+                    <span className="door-step-count">
+                      {s.number} <em>/ 04</em>
+                    </span>
+                  </div>
+
+                  <h3 className="door-step-title">{s.title}</h3>
+                  <p className="door-step-desc">{s.description}</p>
+
+                  <ul className="door-step-list">
+                    {s.highlights.map((h) => (
+                      <li key={h}>
+                        <CheckRoundedIcon style={{ fontSize: '0.9rem' }} />
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Ticker */}
+      <div className="door-ticker" aria-hidden>
+        <div className="door-ticker-track">
+          {[...ticker, ...ticker].map((t, i) => (
+            <span key={i}>
+              {t} <AutoAwesomeRoundedIcon style={{ fontSize: '0.9rem' }} />
+            </span>
+          ))}
         </div>
       </div>
 
       <style>{`
-        .process-section {
-          padding: 56px 24px 64px;
-          background: #ffffff;
+        .door {
+          --d-navy: var(--c-navy, #171526);
+          --d-orange: var(--accent, #e45b2a);
+          --d-yellow: var(--hero-yellow, #ffd84d);
+          --d-cream: var(--c-white, #fffdf7);
+          --d-display: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+          --d-sans: "Helvetica Neue", Arial, sans-serif;
           position: relative;
-          overflow: hidden;
+          overflow: clip; /* clip (not hidden) so the sticky image keeps working */
+          padding: 100px 0 0;
+          background: var(--d-navy);
+          color: var(--d-cream);
+          font-family: var(--d-sans);
         }
+        .door-glow { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(20px); }
+        .door-glow--a { width: 560px; height: 560px; top: -220px; right: -160px; background: radial-gradient(circle, rgba(228, 91, 42, 0.35), transparent 70%); }
+        .door-glow--b { width: 520px; height: 520px; bottom: 40px; left: -220px; background: radial-gradient(circle, rgba(255, 216, 77, 0.2), transparent 70%); }
+        .door-container { position: relative; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
-        .process-container {
-          max-width: 1160px;
-          margin: 0 auto;
-        }
-
-        /* Section Header */
-        .process-header {
-          text-align: center;
-          max-width: 680px;
-          margin: 0 auto 36px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-        }
-
-        .process-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 5px 14px;
+        /* Header */
+        .door-header { max-width: 760px; margin: 0 auto 72px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+        .door-kicker {
+          display: inline-flex; align-items: center; gap: 8px;
+          margin-bottom: 20px;
+          padding: 6px 15px;
           border-radius: 100px;
-          background: #f0eeff;
-          border: 1px solid rgba(108, 99, 255, 0.2);
-          color: #1a1a2e;
-          font-size: 0.72rem;
-          font-weight: 700;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          margin-bottom: 14px;
+          background: rgba(255, 253, 247, 0.06);
+          border: 1px solid rgba(255, 253, 247, 0.16);
+          color: var(--d-yellow);
+          font-size: 0.64rem; font-weight: 800;
+          letter-spacing: 0.21em; text-transform: uppercase;
         }
-
-        .process-badge-dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: #6c63ff;
+        .door-kicker-dot {
+          width: 7px; height: 7px; border-radius: 50%;
+          background: var(--d-yellow);
+          animation: doorPulse 2s ease-in-out infinite;
         }
-
-        .process-title {
-          font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+        @keyframes doorPulse {
+          0%, 100% { box-shadow: 0 0 0 4px rgba(255, 216, 77, 0.2); }
+          50% { box-shadow: 0 0 0 8px rgba(255, 216, 77, 0.05); }
+        }
+        .door-title {
+          font-family: var(--d-display);
+          font-size: clamp(2.2rem, 5vw, 4rem);
           font-weight: 900;
-          color: #1a1a2e;
-          line-height: 1.15;
-          letter-spacing: -0.03em;
-          margin-bottom: 10px;
+          letter-spacing: -0.065em;
+          line-height: 0.96;
+          text-transform: uppercase;
+          color: #fff;
+          margin-bottom: 20px;
+        }
+        .door-title-hl {
+          display: inline-block;
+          padding: 0 0.14em;
+          margin-top: 0.08em;
+          background: var(--d-yellow);
+          color: var(--d-navy);
+          border-radius: 0.12em;
+          transform: rotate(-1.5deg);
+        }
+        .door-sub {
+          max-width: 540px;
+          font-family: var(--d-display);
+          font-size: clamp(0.74rem, 1.1vw, 0.88rem);
+          font-weight: 800;
+          letter-spacing: 0.14em;
+          line-height: 1.6;
+          text-transform: uppercase;
+          color: rgba(255, 253, 247, 0.6);
         }
 
-        .process-subtitle {
-          font-size: clamp(0.92rem, 1.5vw, 1.05rem);
-          color: #64748b;
-          line-height: 1.55;
-          font-weight: 400;
+        /* Body: sticky visual + steps */
+        .door-body { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+        .door-visual-col { position: sticky; top: 110px; }
+        .door-visual {
+          position: relative;
+          height: min(560px, 72vh);
+          border-radius: 32px;
+          overflow: hidden;
+          background: #0e0d18;
+          border: 1px solid rgba(255, 253, 247, 0.1);
+          box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35);
         }
-
-        /* Timeline & Rows */
-        .process-timeline {
-          display: flex;
-          flex-direction: column;
-          gap: 28px;
+        .door-visual-img {
+          object-fit: cover;
+          opacity: 0;
+          transform: scale(1.08);
+          transition: opacity 0.7s ease, transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
-
-        .process-row {
-          display: grid;
-          grid-template-columns: 1.05fr 0.95fr;
-          align-items: center;
-          gap: 36px;
-          padding: 16px 0;
-          border-bottom: 1px solid #f1f5f9;
+        .door-visual-img.is-active { opacity: 1; transform: scale(1); }
+        .door-visual-shade {
+          position: absolute; inset: 0;
+          background: linear-gradient(to top, rgba(23, 21, 38, 0.85) 0%, rgba(23, 21, 38, 0.1) 50%, rgba(23, 21, 38, 0.35) 100%);
         }
-
-        .process-row:last-child {
-          border-bottom: none;
+        .door-visual-num {
+          position: absolute; top: 18px; left: 26px;
+          font-family: var(--d-display);
+          font-size: clamp(6rem, 11vw, 9.5rem);
+          font-weight: 900;
+          letter-spacing: -0.095em;
+          line-height: 1;
+          color: transparent;
+          -webkit-text-stroke: 2px rgba(255, 253, 247, 0.9);
+          animation: doorIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
-
-        .process-row.row-reverse {
-          direction: rtl;
+        .door-visual-stat {
+          position: absolute; left: 22px; bottom: 22px;
+          display: flex; flex-direction: column;
+          padding: 16px 22px;
+          border-radius: 20px;
+          background: var(--d-yellow);
+          color: var(--d-navy);
+          box-shadow: 0 14px 30px rgba(0, 0, 0, 0.25);
+          animation: doorIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
-
-        .process-row.row-reverse .process-content,
-        .process-row.row-reverse .process-visual {
-          direction: ltr;
+        .door-visual-stat strong {
+          font-family: var(--d-display);
+          font-size: 2rem; font-weight: 900;
+          letter-spacing: -0.06em; line-height: 1;
         }
-
-        /* Content Block */
-        .process-content {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          padding: 0 4px;
+        .door-visual-stat span {
+          margin-top: 6px;
+          font-size: 0.6rem; font-weight: 800;
+          letter-spacing: 0.2em; text-transform: uppercase;
         }
+        @keyframes doorIn {
+          from { opacity: 0; transform: translateY(16px); }
+          to { opacity: 1; transform: none; }
+        }
+        .door-visual-progress {
+          position: absolute; right: 22px; bottom: 30px;
+          display: flex; gap: 6px;
+        }
+        .door-visual-progress span {
+          width: 26px; height: 5px; border-radius: 5px;
+          background: rgba(255, 253, 247, 0.3);
+          transition: background 0.4s ease, width 0.4s ease;
+        }
+        .door-visual-progress span.on { background: var(--d-orange); }
 
-        .content-meta {
-          display: flex;
-          align-items: center;
-          gap: 10px;
+        /* Steps */
+        .door-steps { display: flex; flex-direction: column; gap: 22px; padding: 6vh 0 12vh; }
+        .door-step {
+          position: relative;
+          padding: 30px 30px 28px;
+          border-radius: 26px;
+          background: rgba(255, 253, 247, 0.03);
+          border: 1px solid rgba(255, 253, 247, 0.08);
+          opacity: 0.4;
+          transform: scale(0.97);
+          transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.5s ease, border-color 0.5s ease;
+        }
+        .door-step.is-active {
+          opacity: 1;
+          transform: none;
+          background: rgba(255, 253, 247, 0.07);
+          border-color: rgba(255, 216, 77, 0.35);
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+        .door-step::before {
+          content: '';
+          position: absolute; left: 0; top: 28px; bottom: 28px;
+          width: 4px; border-radius: 4px;
+          background: linear-gradient(to bottom, var(--d-yellow), var(--d-orange));
+          transform: scaleY(0);
+          transition: transform 0.5s ease;
+        }
+        .door-step.is-active::before { transform: scaleY(1); }
+
+        .door-step-media { display: none; }
+
+        .door-step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .door-step-icon {
+          width: 50px; height: 50px; border-radius: 16px;
+          display: flex; align-items: center; justify-content: center;
+          background: rgba(255, 253, 247, 0.08);
+          color: var(--d-yellow);
+          transition: background 0.4s ease, color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .door-step.is-active .door-step-icon {
+          background: linear-gradient(135deg, var(--d-orange), #f0a12c);
+          color: #fff;
+          box-shadow: 0 10px 24px rgba(228, 91, 42, 0.4);
+        }
+        .door-step-badge {
+          padding: 5px 11px;
+          border-radius: 100px;
+          background: rgba(255, 216, 77, 0.12);
+          color: var(--d-yellow);
+          font-size: 0.58rem; font-weight: 800;
+          letter-spacing: 0.2em; text-transform: uppercase;
+        }
+        .door-step-count {
+          margin-left: auto;
+          font-family: var(--d-display);
+          font-size: 0.9rem; font-weight: 900;
+          letter-spacing: -0.02em;
+          color: #fff;
+        }
+        .door-step-count em { font-style: normal; color: rgba(255, 253, 247, 0.4); }
+        .door-step-title {
+          font-family: var(--d-display);
+          font-size: clamp(1.4rem, 2.3vw, 1.95rem);
+          font-weight: 900;
+          letter-spacing: -0.05em;
+          line-height: 1.02;
+          text-transform: uppercase;
+          color: #fff;
           margin-bottom: 12px;
         }
-
-        .step-tag {
-          font-size: 0.7rem;
-          font-weight: 800;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          padding: 3px 10px;
-          border-radius: 6px;
-          border: 1px solid;
-        }
-
-        .step-icon-wrap {
-          width: 30px;
-          height: 30px;
-          border-radius: 50%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .step-title {
-          font-size: clamp(1.4rem, 2.2vw, 1.9rem);
-          font-weight: 850;
-          color: #1a1a2e;
-          letter-spacing: -0.025em;
-          line-height: 1.2;
-          margin-bottom: 10px;
-        }
-
-        .step-desc {
-          font-size: 0.95rem;
-          color: #64748b;
-          line-height: 1.6;
+        .door-step-desc {
+          font-size: 0.94rem;
+          line-height: 1.7;
+          color: rgba(255, 253, 247, 0.68);
           margin-bottom: 18px;
-          max-width: 480px;
         }
-
-        .step-highlights {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-        }
-
-        .highlight-item {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          font-size: 0.88rem;
-          font-weight: 600;
-          color: #1a1a2e;
-        }
-
-        /* Visual Block */
-        .process-visual {
-          display: flex;
-          justify-content: center;
-          align-items: center;
-        }
-
-        .visual-card {
-          position: relative;
-          width: 100%;
-          max-width: 460px;
-          height: 240px;
-          border-radius: 22px;
-          overflow: hidden;
-          box-shadow: 0 16px 36px rgba(26, 26, 46, 0.08);
-          border: 1.5px solid rgba(26, 26, 46, 0.08);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          background: #0f172a;
-          transition: transform 0.35s cubic-bezier(0.165, 0.84, 0.44, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-        }
-
-        .visual-card:hover {
-          transform: translateY(-5px);
-          box-shadow: 0 24px 50px rgba(108, 99, 255, 0.18);
-          border-color: rgba(108, 99, 255, 0.4);
-        }
-
-        .visual-bg-image {
-          object-fit: cover;
-          object-position: center;
-          transition: transform 0.6s ease;
-        }
-
-        .visual-card:hover .visual-bg-image {
-          transform: scale(1.08);
-        }
-
-        .visual-overlay {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(135deg, rgba(0, 0, 0, 0.25) 0%, rgba(0, 0, 0, 0.1) 100%);
-          z-index: 1;
-        }
-
-        /* Giant White Number with Black Stroke inside Image */
-        .number-inside-image {
-          position: relative;
-          z-index: 2;
-          font-size: clamp(6.5rem, 11vw, 9.5rem);
-          font-weight: 950;
-          font-family: 'Inter', -apple-system, sans-serif;
-          color: #ffffff;
-          -webkit-text-stroke: 3.5px #000000;
-          paint-order: stroke fill;
-          text-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-          line-height: 1;
-          letter-spacing: -0.05em;
-          user-select: none;
-          transition: transform 0.4s ease;
-        }
-
-        .visual-card:hover .number-inside-image {
-          transform: scale(1.08);
-        }
-
-        .visual-corner-badge {
-          position: absolute;
-          bottom: 14px;
-          right: 18px;
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          padding: 4px 12px;
+        .door-step-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+        .door-step-list li {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 7px 13px;
           border-radius: 100px;
-          background: rgba(255, 255, 255, 0.95);
-          backdrop-filter: blur(8px);
-          border: 1px solid rgba(226, 232, 240, 0.9);
-          font-size: 0.72rem;
-          font-weight: 700;
-          color: #1a1a2e;
-          z-index: 3;
-          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+          background: rgba(255, 253, 247, 0.06);
+          border: 1px solid rgba(255, 253, 247, 0.1);
+          color: #fff;
+          font-size: 0.6rem; font-weight: 800;
+          letter-spacing: 0.13em; text-transform: uppercase;
+        }
+        .door-step-list li svg { color: var(--d-yellow); }
+
+        /* Ticker */
+        .door-ticker {
+          position: relative;
+          margin-top: 40px;
+          padding: 18px 0;
+          background: var(--d-yellow);
+          color: var(--d-navy);
+          overflow: hidden;
+          transform: rotate(-1.2deg) scale(1.03);
+          transform-origin: center;
+        }
+        .door-ticker-track {
+          display: flex; gap: 36px;
+          width: max-content;
+          animation: doorTicker 28s linear infinite;
+        }
+        .door-ticker-track span {
+          display: inline-flex; align-items: center; gap: 36px;
+          font-family: var(--d-display);
+          font-size: 0.95rem; font-weight: 900;
+          letter-spacing: 0.06em; text-transform: uppercase;
+          white-space: nowrap;
+        }
+        .door-ticker-track span svg { color: var(--d-orange); }
+        @keyframes doorTicker { to { transform: translateX(-50%); } }
+
+        @media (prefers-reduced-motion: reduce) {
+          .door-ticker-track, .door-kicker-dot, .door-visual-num, .door-visual-stat { animation: none; }
         }
 
-        /* Responsive Breakpoints */
+        /* Tablet & mobile: stack, inline images, everything visible */
         @media (max-width: 960px) {
-          .process-row {
-            grid-template-columns: 1fr;
-            gap: 24px;
-          }
-
-          .process-row.row-reverse {
-            direction: ltr;
-          }
-
-          .visual-card {
-            max-width: 100%;
-            height: 210px;
-          }
-
-          .number-inside-image {
-            font-size: 6.5rem;
-            -webkit-text-stroke: 3px #000000;
-          }
-
-          .process-timeline {
-            gap: 24px;
-          }
-
-          .process-section {
-            padding: 44px 16px 48px;
-          }
-        }
-
-        @media (max-width: 540px) {
-          .process-header {
-            margin-bottom: 24px;
-          }
-
-          .step-title {
-            font-size: 1.35rem;
-          }
-
-          .visual-card {
-            height: 180px;
+          .door { padding-top: 72px; }
+          .door-header { margin-bottom: 44px; }
+          .door-body { grid-template-columns: 1fr; gap: 0; }
+          .door-visual-col { display: none; }
+          .door-steps { padding: 0; gap: 18px; }
+          .door-step { opacity: 1; transform: none; padding: 12px 12px 24px; }
+          .door-step::before { display: none; }
+          .door-step-media {
+            display: block;
+            position: relative;
+            height: 220px;
+            margin-bottom: 20px;
             border-radius: 18px;
+            overflow: hidden;
           }
-
-          .number-inside-image {
-            font-size: 5.2rem;
-            -webkit-text-stroke: 2.5px #000000;
+          .door-step-media-img { object-fit: cover; }
+          .door-step-media-num {
+            position: absolute; left: 16px; bottom: 6px;
+            font-family: var(--d-display);
+            font-size: 4.6rem; font-weight: 900;
+            letter-spacing: -0.095em; line-height: 1;
+            color: transparent;
+            -webkit-text-stroke: 2px #fff;
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
           }
+          .door-step-head, .door-step-title, .door-step-desc, .door-step-list { margin-left: 12px; margin-right: 12px; }
+        }
+        @media (max-width: 540px) {
+          .door { padding-top: 60px; }
+          .door-container { padding: 0 16px; }
+          .door-step-media { height: 180px; }
+          .door-step-media-num { font-size: 3.6rem; }
+          .door-step-icon { width: 44px; height: 44px; border-radius: 14px; }
+          .door-step-title { font-size: 1.3rem; }
+          .door-step-desc { font-size: 0.88rem; }
+          .door-step-list li { font-size: 0.54rem; padding: 6px 10px; }
+          .door-ticker { padding: 13px 0; }
+          .door-ticker-track span { font-size: 0.75rem; gap: 24px; }
+          .door-ticker-track { gap: 24px; }
         }
       `}</style>
     </section>
