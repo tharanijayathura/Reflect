@@ -293,8 +293,16 @@ export default function Footer() {
           line-height: 0.78;
           text-align: center;
           white-space: nowrap;
+          background: linear-gradient(
+            180deg,
+            rgba(255, 216, 77, 0.28) 0%,
+            rgba(228, 91, 42, 0.18) 52%,
+            rgba(228, 91, 42, 0.02) 100%
+          );
+          -webkit-background-clip: text;
+          background-clip: text;
           color: transparent;
-          -webkit-text-stroke: 1.5px rgba(255, 253, 247, 0.11);
+          -webkit-text-stroke: 1px rgba(255, 216, 77, 0.1);
           margin-bottom: -0.06em;
         }
 
