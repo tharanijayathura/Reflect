@@ -34,32 +34,57 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   const related = products
-    .filter(p => p.category === product.category && p.id !== product.id)
+    .filter((p) => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
   return (
-    <main style={{ minHeight: '100vh' }}>
+    <main style={{ minHeight: '100vh', background: 'var(--warm-cream, #fff8e5)' }}>
       <ProductDetails product={product} />
 
-      {/* Related Products */}
       {related.length > 0 && (
-        <section style={{ borderTop: '1px solid var(--border)', padding: '60px 0 80px' }}>
-          <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 24px' }}>
-            <p style={{ fontSize: '0.75rem', fontWeight: '700', letterSpacing: '0.2em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '10px' }}>
-              You May Also Like
-            </p>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: '800', color: 'var(--text-primary)', marginBottom: '32px', letterSpacing: '-0.02em' }}>
-              Related T-Shirts
+        <section className="rel-section">
+          <div className="rel-container">
+            <span className="rel-kicker">You May Also Like</span>
+            <h2 className="rel-title">
+              Related <span>T-Shirts</span>
             </h2>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px' }} className="related-grid">
-              {related.map(p => (
+            <div className="rel-grid">
+              {related.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
             </div>
           </div>
           <style>{`
-            @media (max-width: 1100px) { .related-grid { grid-template-columns: repeat(2, 1fr) !important; } }
-            @media (max-width: 600px) { .related-grid { grid-template-columns: 1fr !important; } }
+            .rel-section {
+              padding: 64px 0 88px;
+              background: var(--bg-soft, #fff4cf);
+              border-top: 1px solid var(--border, #f2df9a);
+            }
+            .rel-container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+            .rel-kicker {
+              display: inline-block;
+              padding: 5px 13px; border-radius: 100px;
+              background: #fff; border: 1px solid var(--border, #f2df9a);
+              color: var(--accent, #e45b2a);
+              font-family: "Helvetica Neue", Arial, sans-serif;
+              font-size: 0.62rem; font-weight: 800;
+              letter-spacing: 0.2em; text-transform: uppercase;
+              margin-bottom: 12px;
+            }
+            .rel-title {
+              font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+              font-size: clamp(1.7rem, 3.6vw, 2.8rem);
+              font-weight: 900; letter-spacing: -0.055em; line-height: 1;
+              text-transform: uppercase; color: var(--c-navy, #171526);
+              margin-bottom: 28px;
+            }
+            .rel-title span { color: var(--accent, #e45b2a); }
+            .rel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+            @media (max-width: 1024px) { .rel-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; } }
+            @media (max-width: 540px) {
+              .rel-container { padding: 0 14px; }
+              .rel-grid { gap: 10px; }
+            }
           `}</style>
         </section>
       )}

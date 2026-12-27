@@ -2,53 +2,38 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useCart } from '@/lib/cart-context';
+import { useWishlist } from '@/lib/wishlist-context';
 import type { Product } from '@/lib/data';
-import StarIcon from '@mui/icons-material/Star';
-import StarBorderIcon from '@mui/icons-material/StarBorder';
-import CheckIcon from '@mui/icons-material/Check';
-import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
+import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded';
+import StarRoundedIcon from '@mui/icons-material/StarRounded';
+import StarBorderRoundedIcon from '@mui/icons-material/StarBorderRounded';
+import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
+import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
+import BoltRoundedIcon from '@mui/icons-material/BoltRounded';
 import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
+import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
+import AssignmentReturnOutlinedIcon from '@mui/icons-material/AssignmentReturnOutlined';
 
 const COLOR_MAP: Record<string, string> = {
-  Black: '#1a1a1a',
-  White: '#f5f5f5',
-  Grey: '#9ca3af',
-  Gray: '#9ca3af',
-  Olive: '#6b7c45',
-  Navy: '#1e3a5f',
-  Cream: '#f5f0e0',
-  Rose: '#f43f5e',
-  Blush: '#f9a8d4',
-  Sand: '#c8a87a',
-  Charcoal: '#374151',
-  Milk: '#faf9f6',
-  Stone: '#a8a29e',
-  'Light Blue': '#bfdbfe',
-  Burgundy: '#7f1d1d',
-  'Sky Blue': '#7dd3fc',
-  Sky: '#7dd3fc',
-  Ecru: '#f0e9d2',
-  Tan: '#d4a96a',
-  Slate: '#64748b',
-  Lavender: '#c4b5fd',
-  Terracotta: '#c2693c',
-  Sage: '#7c9b74',
-  'Powder Pink': '#fce7f3',
-  Mint: '#a7f3d0',
-  'Baby Blue': '#bfdbfe',
-  Beige: '#d4c5b0',
-  'Forest Green': '#14532d',
-  Peach: '#fed7aa',
-  'Vintage Black': '#111',
-  'Washed Navy': '#1e3a5f',
-  'Faded Green': '#4a6741',
+  Black: '#171526', White: '#f8f8f8', Grey: '#9ca3af', Gray: '#9ca3af', Olive: '#6b7c45',
+  Navy: '#1e3a5f', Cream: '#f5f0e0', Rose: '#d98a9a', Blush: '#f2c6c2', Sand: '#c8a87a',
+  Charcoal: '#374151', Milk: '#faf9f6', Stone: '#a8a29e', 'Light Blue': '#bfdbfe',
+  Burgundy: '#7f1d1d', 'Sky Blue': '#7dd3fc', Sky: '#7dd3fc', Ecru: '#f0e9d2',
+  Tan: '#d4a96a', Slate: '#64748b', Lavender: '#c4b5fd', Terracotta: '#c2693c',
+  Sage: '#7c9b74', 'Powder Pink': '#fce7f3', Mint: '#a7f3d0', 'Baby Blue': '#bfdbfe',
+  Beige: '#d4c5b0', 'Forest Green': '#14532d', Peach: '#fed7aa',
+  'Vintage Black': '#111', 'Washed Navy': '#1e3a5f', 'Faded Green': '#4a6741',
 };
 
 export default function ProductDetails({ product }: { product: Product }) {
+  const router = useRouter();
   const { addToCart } = useCart();
+  const { isWishlisted, toggleWishlist } = useWishlist();
+  const saved = isWishlisted(product.id);
   const [selectedSize, setSelectedSize] = useState('');
   const [selectedColor, setSelectedColor] = useState(product.colors[0]);
   const [quantity, setQuantity] = useState(1);
@@ -60,13 +45,7 @@ export default function ProductDetails({ product }: { product: Product }) {
 
   const images = product.images && product.images.length > 0 ? product.images : [product.image];
 
-  const handleAddToCart = () => {
-    if (!selectedSize) {
-      setError('Please select a size');
-      return;
-    }
-    setError('');
-    setAdding(true);
+  const commitItem = () => {
     addToCart({
       productId: product.id,
       name: product.name,
@@ -77,11 +56,31 @@ export default function ProductDetails({ product }: { product: Product }) {
       quantity,
       slug: product.slug,
     });
+  };
+
+  const handleAddToCart = () => {
+    if (!selectedSize) {
+      setError('Please select a size to continue');
+      return;
+    }
+    setError('');
+    setAdding(true);
+    commitItem();
     setTimeout(() => {
       setAdding(false);
       setAdded(true);
-      setTimeout(() => setAdded(false), 3000);
-    }, 500);
+      setTimeout(() => setAdded(false), 2600);
+    }, 350);
+  };
+
+  const handleBuyNow = () => {
+    if (!selectedSize) {
+      setError('Please select a size to buy now');
+      return;
+    }
+    setError('');
+    commitItem();
+    router.push('/checkout');
   };
 
   const discount = product.oldPrice
@@ -91,320 +90,454 @@ export default function ProductDetails({ product }: { product: Product }) {
   const tabContent = {
     description: product.description,
     fabric: `Fabric: ${product.fabric}\nFit: ${product.fit}\nSKU: ${product.sku}`,
-    shipping: 'Free delivery on orders over Rs. 3,000. Standard delivery: 2–5 business days. Cash on delivery available island-wide. Easy 7-day returns on all items.',
+    shipping: 'Free delivery on orders over Rs. 3,000. Standard delivery takes 2–4 business days island-wide. Cash on delivery available with 7-day easy returns.',
   };
 
   return (
-    <section style={{ padding: '40px 0 80px' }}>
-      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 24px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '56px', alignItems: 'start' }} className="product-detail-grid">
+    <section className="pd">
+      <div className="pd-container">
+        {/* Breadcrumb */}
+        <nav className="pd-crumb" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span>/</span>
+          <Link href={`/products?category=${product.category}`}>{product.category}</Link>
+          <span>/</span>
+          <strong>{product.name}</strong>
+        </nav>
 
-          {/* Image Gallery */}
-          <div style={{ display: 'flex', gap: '16px', position: 'sticky', top: '90px' }} className="gallery-container">
-            {/* Thumbnails */}
+        <div className="pd-grid">
+          {/* Gallery */}
+          <div className="pd-gallery">
             {images.length > 1 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <div className="pd-thumbs">
                 {images.map((img, i) => (
                   <button
                     key={i}
+                    type="button"
                     onClick={() => setActiveImage(i)}
-                    style={{
-                      width: '70px',
-                      height: '80px',
-                      borderRadius: '10px',
-                      overflow: 'hidden',
-                      border: activeImage === i ? '2px solid var(--accent)' : '2px solid transparent',
-                      background: 'var(--bg-soft)',
-                      cursor: 'pointer',
-                      padding: 0,
-                      transition: 'border-color 0.2s ease',
-                      flexShrink: 0,
-                      position: 'relative',
-                    }}
+                    className={`pd-thumb ${activeImage === i ? 'is-active' : ''}`}
+                    aria-label={`View image ${i + 1}`}
                   >
-                    <Image src={img} alt={`${product.name} view ${i + 1}`} fill style={{ objectFit: 'cover' }} />
+                    <Image src={img} alt={`${product.name} view ${i + 1}`} fill sizes="80px" style={{ objectFit: 'cover' }} />
                   </button>
                 ))}
               </div>
             )}
 
-            {/* Main image */}
-            <div style={{
-              flex: 1,
-              position: 'relative',
-              borderRadius: '24px',
-              overflow: 'hidden',
-              background: 'var(--bg-soft)',
-              aspectRatio: '4/5',
-              border: '1px solid var(--border)',
-            }}>
+            <div className="pd-stage">
               <Image
                 src={images[activeImage]}
                 alt={product.name}
                 fill
+                sizes="(max-width: 900px) 100vw, 48vw"
                 style={{ objectFit: 'cover' }}
                 priority
               />
-              {product.badge && (
-                <div style={{
-                  position: 'absolute', top: '16px', left: '16px',
-                  padding: '5px 13px', borderRadius: '100px',
-                  background: 'var(--accent)',
-                  fontSize: '0.7rem', fontWeight: '800', color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase',
-                }}>{product.badge}</div>
-              )}
-              {discount && (
-                <div style={{
-                  position: 'absolute', top: product.badge ? '48px' : '16px', left: '16px',
-                  padding: '5px 12px', borderRadius: '100px',
-                  background: 'var(--error)',
-                  fontSize: '0.7rem', fontWeight: '800', color: '#fff',
-                }}>-{discount}% OFF</div>
-              )}
+              <div className="pd-stage-badges">
+                {product.badge && <span className="pd-badge">{product.badge}</span>}
+                {discount && <span className="pd-off">-{discount}% OFF</span>}
+              </div>
             </div>
           </div>
 
-          {/* Product Info */}
-          <div>
-            {/* Breadcrumb */}
-            <nav style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '24px', fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-              <Link href="/" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Home</Link>
-              <span>/</span>
-              <Link href="/products" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Products</Link>
-              <span>/</span>
-              <span style={{ color: 'var(--text-primary)' }}>{product.name}</span>
-            </nav>
+          {/* Purchase Panel */}
+          <div className="pd-panel">
+            <div className="pd-panel-top">
+              <span className="pd-cat-pill">{product.category} · {product.fit}</span>
+              <button
+                type="button"
+                className={`pd-wish-btn ${saved ? 'is-saved' : ''}`}
+                onClick={() => toggleWishlist(product.id)}
+                aria-label={saved ? 'Remove from wishlist' : 'Save to wishlist'}
+              >
+                {saved ? <FavoriteRoundedIcon style={{ fontSize: '1.05rem' }} /> : <FavoriteBorderRoundedIcon style={{ fontSize: '1.05rem' }} />}
+                <span>{saved ? 'Saved' : 'Save'}</span>
+              </button>
+            </div>
 
-            {/* Category */}
-            <p style={{ fontSize: '0.7rem', fontWeight: '700', letterSpacing: '0.2em', color: 'var(--accent)', textTransform: 'uppercase', marginBottom: '10px' }}>
-              {product.category} T-shirt
-            </p>
+            <h1 className="pd-title">{product.name}</h1>
 
-            {/* Name */}
-            <h1 style={{ fontSize: 'clamp(1.8rem, 3vw, 2.6rem)', fontWeight: '900', letterSpacing: '-0.03em', color: 'var(--text-primary)', lineHeight: 1.1, marginBottom: '16px' }}>
-              {product.name}
-            </h1>
-
-            {/* Rating */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '20px' }}>
-              <div style={{ display: 'flex', gap: '2px' }}>
-                {[1,2,3,4,5].map((star) => (
-                  <span key={star} style={{ color: star <= Math.round(product.rating) ? 'var(--accent)' : 'var(--border-dark)', fontSize: '1.2rem', display: 'flex', alignItems: 'center' }}>
-                    {star <= Math.round(product.rating) ? <StarIcon fontSize="inherit" /> : <StarBorderIcon fontSize="inherit" />}
+            <div className="pd-rating">
+              <div className="pd-stars">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <span key={star}>
+                    {star <= Math.round(product.rating) ? (
+                      <StarRoundedIcon style={{ fontSize: '1.15rem' }} />
+                    ) : (
+                      <StarBorderRoundedIcon style={{ fontSize: '1.15rem', opacity: 0.35 }} />
+                    )}
                   </span>
                 ))}
               </div>
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-                {product.rating} ({product.reviews} reviews)
+              <span className="pd-rating-text">
+                <strong>{product.rating}</strong> ({product.reviews} reviews)
               </span>
             </div>
 
-            {/* Price */}
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: '12px', marginBottom: '28px', paddingBottom: '28px', borderBottom: '1px solid var(--border)' }}>
-              <span style={{ fontSize: '2rem', fontWeight: '900', color: 'var(--accent)' }}>
-                Rs. {product.price.toLocaleString()}
-              </span>
-              {product.oldPrice && (
-                <span style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', textDecoration: 'line-through' }}>
-                  Rs. {product.oldPrice.toLocaleString()}
-                </span>
-              )}
-              {discount && (
-                <span style={{
-                  padding: '3px 10px',
-                  borderRadius: '100px',
-                  background: 'rgba(239,68,68,0.1)',
-                  border: '1px solid rgba(239,68,68,0.2)',
-                  fontSize: '0.75rem',
-                  fontWeight: '700',
-                  color: 'var(--error)',
-                }}>Save {discount}%</span>
-              )}
+            <div className="pd-price-box">
+              <strong className="pd-price">Rs. {product.price.toLocaleString()}</strong>
+              {product.oldPrice && <s className="pd-old">Rs. {product.oldPrice.toLocaleString()}</s>}
+              {discount && <span className="pd-save">Save {discount}%</span>}
             </div>
 
-            {/* Size Selector */}
-            <div style={{ marginBottom: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                <p style={{ fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.1em', color: 'var(--text-secondary)', textTransform: 'uppercase' }}>
-                  Size {selectedSize && <span style={{ color: 'var(--accent)' }}>— {selectedSize}</span>}
-                </p>
-                <button style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
-                  Size Guide
-                </button>
+            {/* Size */}
+            <div className="pd-block">
+              <div className="pd-block-head">
+                <span>Size {selectedSize ? `— ${selectedSize}` : ''}</span>
+                <small>SKU: {product.sku}</small>
               </div>
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <div className="pd-sizes">
                 {product.sizes.map((size) => (
                   <button
                     key={size}
-                    onClick={() => { setSelectedSize(size === selectedSize ? '' : size); setError(''); }}
-                    style={{
-                      minWidth: '52px',
-                      height: '48px',
-                      padding: '0 14px',
-                      borderRadius: '12px',
-                      border: selectedSize === size ? '2px solid var(--accent)' : '1.5px solid var(--border)',
-                      background: selectedSize === size ? 'var(--accent-soft)' : 'var(--bg-soft)',
-                      color: selectedSize === size ? 'var(--accent)' : 'var(--text-secondary)',
-                      fontSize: '0.9rem',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                      transition: 'all 0.15s ease',
+                    type="button"
+                    onClick={() => {
+                      setSelectedSize(size === selectedSize ? '' : size);
+                      setError('');
                     }}
-                  >{size}</button>
+                    className={`pd-size ${selectedSize === size ? 'is-selected' : ''}`}
+                  >
+                    {size}
+                  </button>
                 ))}
               </div>
-              {error && <p style={{ marginTop: '8px', fontSize: '0.8rem', color: 'var(--error)' }}>{error}</p>}
+              {error && <p className="pd-error">{error}</p>}
             </div>
 
-            {/* Color Selector */}
-            <div style={{ marginBottom: '28px' }}>
-              <p style={{ fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.1em', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '12px' }}>
-                Color — <span style={{ color: 'var(--accent)' }}>{selectedColor}</span>
-              </p>
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+            {/* Color */}
+            <div className="pd-block">
+              <div className="pd-block-head">
+                <span>Color — <b>{selectedColor}</b></span>
+              </div>
+              <div className="pd-colors">
                 {product.colors.map((color) => {
                   const hex = COLOR_MAP[color] || '#888';
                   return (
                     <button
                       key={color}
+                      type="button"
                       onClick={() => setSelectedColor(color)}
                       title={color}
-                      style={{
-                        width: '40px',
-                        height: '40px',
-                        borderRadius: '50%',
-                        background: hex,
-                        border: selectedColor === color ? '3px solid var(--accent)' : '2px solid var(--border)',
-                        cursor: 'pointer',
-                        transition: 'all 0.15s ease',
-                        boxShadow: selectedColor === color ? '0 0 0 3px var(--accent-soft)' : 'none',
-                        outline: 'none',
-                      }}
+                      aria-label={`Select color ${color}`}
+                      className={`pd-color ${selectedColor === color ? 'is-selected' : ''}`}
+                      style={{ background: hex }}
                     />
                   );
                 })}
               </div>
             </div>
 
-            {/* Quantity */}
-            <div style={{ marginBottom: '28px' }}>
-              <p style={{ fontSize: '0.8rem', fontWeight: '700', letterSpacing: '0.1em', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '12px' }}>
-                Quantity
-              </p>
-              <div style={{ display: 'inline-flex', alignItems: 'center', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden' }}>
-                <button
-                  onClick={() => setQuantity(q => Math.max(1, q - 1))}
-                  style={{ width: '44px', height: '44px', background: 'var(--bg-soft)', border: 'none', color: 'var(--text-primary)', fontSize: '1.1rem', cursor: 'pointer' }}
-                >−</button>
-                <span style={{ minWidth: '48px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '700', color: 'var(--text-primary)', fontSize: '1rem', background: '#fff' }}>
-                  {quantity}
-                </span>
-                <button
-                  onClick={() => setQuantity(q => q + 1)}
-                  style={{ width: '44px', height: '44px', background: 'var(--bg-soft)', border: 'none', color: 'var(--text-primary)', fontSize: '1.1rem', cursor: 'pointer' }}
-                >+</button>
+            {/* Quantity + CTAs */}
+            <div className="pd-buy-row">
+              <div className="pd-qty" aria-label="Quantity">
+                <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))}>−</button>
+                <span>{quantity}</span>
+                <button type="button" onClick={() => setQuantity((q) => q + 1)}>+</button>
               </div>
-            </div>
 
-            {/* Add to Cart */}
-            <div style={{ display: 'flex', gap: '12px', marginBottom: '24px', flexWrap: 'wrap' }}>
               <button
+                type="button"
                 onClick={handleAddToCart}
-                style={{
-                  flex: 1,
-                  minWidth: '200px',
-                  padding: '16px 28px',
-                  borderRadius: '14px',
-                  background: added
-                    ? 'rgba(34,197,94,0.15)'
-                    : 'var(--navy)',
-                  color: added ? '#22c55e' : '#fff',
-                  fontSize: '1rem',
-                  fontWeight: '800',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
-                  border: added ? '1px solid rgba(34,197,94,0.3)' : 'none',
-                  boxShadow: added ? 'none' : '0 4px 16px rgba(26,26,46,0.1)',
-                } as React.CSSProperties}
+                className={`pd-add ${added ? 'is-added' : ''}`}
               >
-                {adding ? 'Adding...' : added ? <><CheckIcon style={{ verticalAlign: 'middle', marginRight: '6px' }} /> Added to Cart!</> : <><ShoppingCartOutlinedIcon style={{ verticalAlign: 'middle', marginRight: '6px' }} /> Add to Cart</>}
+                {adding ? (
+                  'Adding...'
+                ) : added ? (
+                  <>
+                    <CheckRoundedIcon style={{ fontSize: '1.05rem' }} /> Added to Bag
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBagOutlinedIcon style={{ fontSize: '1.05rem' }} /> Add to Cart
+                  </>
+                )}
               </button>
-              <Link
-                href="/cart"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  padding: '16px 24px',
-                  borderRadius: '14px',
-                  border: '1.5px solid var(--accent)',
-                  color: 'var(--accent)',
-                  fontSize: '0.9rem',
-                  fontWeight: '700',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                View Cart <ArrowForwardIcon style={{ fontSize: 'inherit', marginLeft: '4px', verticalAlign: 'middle' }} />
-              </Link>
             </div>
 
-            {/* COD badge */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-              padding: '14px 18px',
-              borderRadius: '14px',
-              background: 'var(--accent-soft)',
-              border: '1px solid rgba(108, 99, 255, 0.2)',
-              marginBottom: '28px',
-            }}>
-              <span style={{ fontSize: '1.5rem', color: 'var(--accent)', display: 'flex' }}><PaymentsOutlinedIcon fontSize="inherit" /></span>
+            <button type="button" onClick={handleBuyNow} className="pd-buy-now">
+              <BoltRoundedIcon style={{ fontSize: '1.1rem' }} /> Buy Now — Cash on Delivery
+            </button>
+
+            {/* Trust pills */}
+            <div className="pd-trust">
               <div>
-                <p style={{ fontSize: '0.85rem', fontWeight: '700', color: 'var(--accent)' }}>Cash on Delivery</p>
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Pay when your order arrives. No card required.</p>
+                <PaymentsOutlinedIcon style={{ fontSize: '1.1rem' }} />
+                <span>Cash on Delivery</span>
+              </div>
+              <div>
+                <LocalShippingOutlinedIcon style={{ fontSize: '1.1rem' }} />
+                <span>Free over Rs. 3,000</span>
+              </div>
+              <div>
+                <AssignmentReturnOutlinedIcon style={{ fontSize: '1.1rem' }} />
+                <span>7-Day Returns</span>
               </div>
             </div>
 
-            {/* Tabs */}
-            <div>
-              <div style={{ display: 'flex', gap: '4px', borderBottom: '1px solid var(--border)', marginBottom: '20px' }}>
+            {/* Segmented Tabs */}
+            <div className="pd-tabs">
+              <div className="pd-tab-list" role="tablist">
                 {(['description', 'fabric', 'shipping'] as const).map((tab) => (
                   <button
                     key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === tab}
                     onClick={() => setActiveTab(tab)}
-                    style={{
-                      padding: '10px 16px',
-                      background: 'none',
-                      border: 'none',
-                      borderBottom: activeTab === tab ? '2px solid var(--accent)' : '2px solid transparent',
-                      color: activeTab === tab ? 'var(--accent)' : 'var(--text-secondary)',
-                      fontSize: '0.8rem',
-                      fontWeight: '700',
-                      cursor: 'pointer',
-                      textTransform: 'capitalize',
-                      letterSpacing: '0.05em',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >{tab}</button>
+                    className={`pd-tab ${activeTab === tab ? 'is-active' : ''}`}
+                  >
+                    {tab === 'fabric' ? 'Fabric & Fit' : tab}
+                  </button>
                 ))}
               </div>
-              <p style={{ fontSize: '0.9rem', lineHeight: '1.7', color: 'var(--text-secondary)', whiteSpace: 'pre-line' }}>
-                {tabContent[activeTab]}
-              </p>
+              <p className="pd-tab-body">{tabContent[activeTab]}</p>
             </div>
           </div>
         </div>
       </div>
 
       <style>{`
-        .gallery-container { align-items: flex-start; }
-        @media (max-width: 900px) {
-          .product-detail-grid { grid-template-columns: 1fr !important; gap: 32px !important; }
-          .gallery-container { position: static !important; flex-direction: column !important; }
-          .gallery-container > div:first-child { flex-direction: row !important; }
+        .pd {
+          --pd-navy: var(--c-navy, #171526);
+          --pd-orange: var(--accent, #e45b2a);
+          --pd-yellow: var(--hero-yellow, #ffd84d);
+          --pd-cream: var(--warm-cream, #fff8e5);
+          --pd-display: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+          --pd-sans: "Helvetica Neue", Arial, sans-serif;
+          padding: 28px 0 80px;
+          background: var(--pd-cream);
+          font-family: var(--pd-sans);
+        }
+        .pd-container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+
+        .pd-crumb {
+          display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+          margin-bottom: 24px;
+          font-size: 0.68rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+          color: var(--c-slate, #706b68);
+        }
+        .pd-crumb a { color: var(--c-slate, #706b68); text-decoration: none; }
+        .pd-crumb a:hover { color: var(--pd-orange); }
+        .pd-crumb strong { color: var(--pd-navy); }
+
+        .pd-grid {
+          display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 48px; align-items: start;
+        }
+
+        /* Gallery */
+        .pd-gallery { display: flex; gap: 14px; position: sticky; top: 96px; }
+        .pd-thumbs { display: flex; flex-direction: column; gap: 10px; }
+        .pd-thumb {
+          position: relative; width: 74px; height: 88px;
+          border-radius: 14px; overflow: hidden;
+          border: 2px solid transparent; padding: 0;
+          background: #fff; cursor: pointer; flex-shrink: 0;
+          transition: border-color 0.2s ease, transform 0.2s ease;
+        }
+        .pd-thumb.is-active { border-color: var(--pd-orange); transform: scale(1.03); }
+
+        .pd-stage {
+          flex: 1; position: relative; aspect-ratio: 4 / 5;
+          border-radius: 28px; overflow: hidden;
+          background: #fff;
+          border: 1px solid var(--border, #f2df9a);
+          box-shadow: 0 20px 50px rgba(23, 21, 38, 0.1);
+        }
+        .pd-stage-badges {
+          position: absolute; top: 16px; left: 16px; right: 16px;
+          display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .pd-badge {
+          padding: 6px 13px; border-radius: 100px;
+          background: var(--pd-navy); color: var(--pd-yellow);
+          font-size: 0.6rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+        }
+        .pd-off {
+          margin-left: auto;
+          padding: 6px 12px; border-radius: 100px;
+          background: var(--pd-orange); color: #fff;
+          font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em;
+        }
+
+        /* Panel */
+        .pd-panel {
+          background: #fff;
+          border: 1px solid var(--border, #f2df9a);
+          border-radius: 30px;
+          padding: 36px;
+          box-shadow: 0 14px 40px rgba(52, 38, 9, 0.06);
+        }
+        .pd-panel-top {
+          display: flex; align-items: center; justify-content: space-between; gap: 12px;
+          margin-bottom: 14px;
+        }
+        .pd-cat-pill {
+          display: inline-block;
+          padding: 5px 12px; border-radius: 100px;
+          background: var(--pd-cream);
+          border: 1px solid var(--border, #f2df9a);
+          color: var(--pd-orange);
+          font-size: 0.6rem; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase;
+        }
+        .pd-wish-btn {
+          display: inline-flex; align-items: center; gap: 6px;
+          padding: 7px 14px; border-radius: 100px;
+          border: 1px solid var(--border, #f2df9a);
+          background: var(--pd-cream); color: var(--pd-navy);
+          font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+          cursor: pointer; transition: all 0.2s ease;
+        }
+        .pd-wish-btn:hover { border-color: var(--pd-orange); color: var(--pd-orange); }
+        .pd-wish-btn.is-saved { background: var(--pd-orange); border-color: var(--pd-orange); color: #fff; }
+        .pd-title {
+          font-family: var(--pd-display);
+          font-size: clamp(1.7rem, 3vw, 2.5rem);
+          font-weight: 900; letter-spacing: -0.055em; line-height: 1;
+          text-transform: uppercase; color: var(--pd-navy);
+          margin-bottom: 14px;
+        }
+        .pd-rating { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .pd-stars { display: flex; color: #f5a623; }
+        .pd-rating-text { font-size: 0.84rem; color: var(--c-slate, #706b68); }
+        .pd-rating-text strong { color: var(--pd-navy); }
+
+        .pd-price-box {
+          display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+          padding-bottom: 22px; margin-bottom: 22px;
+          border-bottom: 1px solid var(--border, #f2df9a);
+        }
+        .pd-price {
+          font-family: var(--pd-display);
+          font-size: 2rem; font-weight: 900; letter-spacing: -0.04em; color: var(--pd-orange);
+        }
+        .pd-old { font-size: 1.05rem; color: var(--c-slate, #706b68); }
+        .pd-save {
+          padding: 4px 11px; border-radius: 100px;
+          background: var(--pd-yellow); color: var(--pd-navy);
+          font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+        }
+
+        .pd-block { margin-bottom: 22px; }
+        .pd-block-head {
+          display: flex; justify-content: space-between; align-items: center;
+          margin-bottom: 10px;
+          font-size: 0.66rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+          color: var(--c-slate, #706b68);
+        }
+        .pd-block-head b { color: var(--pd-navy); }
+        .pd-block-head small { font-size: 0.62rem; opacity: 0.75; }
+
+        .pd-sizes { display: flex; gap: 8px; flex-wrap: wrap; }
+        .pd-size {
+          min-width: 52px; height: 46px; padding: 0 14px;
+          border-radius: 12px;
+          border: 1.5px solid var(--border, #f2df9a);
+          background: var(--pd-cream);
+          color: var(--pd-navy);
+          font-family: var(--pd-display);
+          font-size: 0.85rem; font-weight: 900;
+          cursor: pointer; transition: all 0.18s ease;
+        }
+        .pd-size:hover { border-color: var(--pd-navy); }
+        .pd-size.is-selected { background: var(--pd-navy); border-color: var(--pd-navy); color: var(--pd-yellow); }
+        .pd-error { margin-top: 8px; font-size: 0.78rem; font-weight: 700; color: #ef4444; }
+
+        .pd-colors { display: flex; gap: 10px; flex-wrap: wrap; }
+        .pd-color {
+          width: 36px; height: 36px; border-radius: 50%;
+          border: 2px solid rgba(23, 21, 38, 0.18);
+          cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .pd-color.is-selected {
+          border: 3px solid #fff;
+          box-shadow: 0 0 0 2.5px var(--pd-orange);
+          transform: scale(1.08);
+        }
+
+        .pd-buy-row { display: flex; gap: 10px; margin-bottom: 10px; }
+        .pd-qty {
+          display: inline-flex; align-items: center;
+          border-radius: 14px; overflow: hidden;
+          border: 1.5px solid var(--border, #f2df9a);
+          background: var(--pd-cream);
+        }
+        .pd-qty button {
+          width: 42px; height: 50px; border: none; background: transparent;
+          color: var(--pd-navy); font-size: 1.15rem; font-weight: 700; cursor: pointer;
+        }
+        .pd-qty span {
+          min-width: 38px; text-align: center;
+          font-family: var(--pd-display); font-size: 0.95rem; color: var(--pd-navy);
+        }
+
+        .pd-add {
+          flex: 1; height: 52px; border-radius: 14px; border: none;
+          display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+          background: var(--pd-navy); color: #fff;
+          font-family: var(--pd-sans);
+          font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+          cursor: pointer; transition: background 0.25s ease, transform 0.2s ease;
+        }
+        .pd-add:hover { background: var(--pd-orange); transform: translateY(-1px); }
+        .pd-add.is-added { background: #10b981; }
+
+        .pd-buy-now {
+          width: 100%; height: 52px; border-radius: 14px; border: none;
+          display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+          background: var(--pd-yellow); color: var(--pd-navy);
+          font-family: var(--pd-sans);
+          font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+          cursor: pointer; margin-bottom: 22px;
+          box-shadow: 0 10px 24px rgba(255, 216, 77, 0.35);
+          transition: background 0.25s ease, color 0.25s ease, transform 0.2s ease;
+        }
+        .pd-buy-now:hover { background: var(--pd-orange); color: #fff; transform: translateY(-1px); }
+
+        .pd-trust {
+          display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+          margin-bottom: 24px;
+        }
+        .pd-trust div {
+          display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+          padding: 12px 8px; border-radius: 14px;
+          background: var(--pd-cream);
+          border: 1px solid var(--border, #f2df9a);
+          color: var(--pd-navy);
+          font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+        }
+        .pd-trust svg { color: var(--pd-orange); }
+
+        .pd-tab-list {
+          display: flex; gap: 6px;
+          padding: 5px; border-radius: 14px;
+          background: var(--pd-cream); margin-bottom: 16px;
+        }
+        .pd-tab {
+          flex: 1; padding: 9px 10px; border-radius: 10px; border: none;
+          background: transparent; color: var(--c-slate, #706b68);
+          font-size: 0.62rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+          cursor: pointer; transition: all 0.2s ease;
+        }
+        .pd-tab.is-active { background: var(--pd-navy); color: var(--pd-yellow); }
+        .pd-tab-body {
+          font-size: 0.9rem; line-height: 1.75; color: var(--c-slate, #706b68); white-space: pre-line;
+        }
+
+        @media (max-width: 960px) {
+          .pd-grid { grid-template-columns: 1fr; gap: 28px; }
+          .pd-gallery { position: static; flex-direction: column-reverse; }
+          .pd-thumbs { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+          .pd-thumbs::-webkit-scrollbar { display: none; }
+          .pd-thumb { width: 66px; height: 76px; }
+        }
+        @media (max-width: 540px) {
+          .pd { padding: 18px 0 60px; }
+          .pd-container { padding: 0 14px; }
+          .pd-panel { padding: 22px 18px; border-radius: 22px; }
+          .pd-stage { border-radius: 20px; }
+          .pd-price { font-size: 1.65rem; }
+          .pd-trust { grid-template-columns: 1fr; }
+          .pd-trust div { flex-direction: row; justify-content: flex-start; padding: 10px 14px; }
         }
       `}</style>
     </section>

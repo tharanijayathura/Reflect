@@ -1,8 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import { Suspense, useEffect, useRef, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import FavoriteBorderRoundedIcon from '@mui/icons-material/FavoriteBorderRounded';
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
@@ -10,6 +10,7 @@ import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
 import { useCart } from '@/lib/cart-context';
+import { useWishlist } from '@/lib/wishlist-context';
 
 const primaryLinks = [
   { href: '/products?category=men', label: 'Men' },
@@ -18,9 +19,37 @@ const primaryLinks = [
   { href: '/products', label: 'New in' },
 ];
 
-export default function Navbar() {
+function DesktopNavLinks() {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const category = searchParams.get('category');
+
+  const isLinkActive = (href: string) => {
+    if (href.includes('?')) {
+      const [base, query] = href.split('?');
+      const targetCategory = new URLSearchParams(query).get('category');
+      return pathname === base && category === targetCategory;
+    }
+    if (href === '/products') {
+      return pathname === '/products' && (!category || category === 'all');
+    }
+    return pathname === href;
+  };
+
+  return (
+    <>
+      {primaryLinks.map((link) => (
+        <Link key={link.href} href={link.href} className={isLinkActive(link.href) ? 'is-active' : ''}>
+          {link.label}
+        </Link>
+      ))}
+    </>
+  );
+}
+
+export default function Navbar() {
   const { cartCount } = useCart();
+  const { wishlistCount } = useWishlist();
   const [menuOpen, setMenuOpen] = useState(false);
   const [navHidden, setNavHidden] = useState(false);
   const lastScrollY = useRef(0);
@@ -63,14 +92,29 @@ export default function Navbar() {
       <header className={`fashion-header${navHidden && !menuOpen ? ' fashion-header--hidden' : ''}`}>
         <div className="main-navigation">
           <nav className="desktop-links" aria-label="Shop categories">
-            {primaryLinks.map((link) => <Link key={link.href} href={link.href} className={pathname === link.href ? 'is-active' : ''}>{link.label}</Link>)}
+            <Suspense
+              fallback={
+                <>
+                  {primaryLinks.map((link) => (
+                    <Link key={link.href} href={link.href}>
+                      {link.label}
+                    </Link>
+                  ))}
+                </>
+              }
+            >
+              <DesktopNavLinks />
+            </Suspense>
           </nav>
           <Link href="/" className="fashion-logo" aria-label="Reflect Fashion home" onClick={closeMenu}>
             <span>REFLECT</span><small>FASHION</small>
           </Link>
           <div className="navigation-tools">
             <Link href="/account" aria-label="Account"><PersonOutlineRoundedIcon /></Link>
-            <Link href="/wishlist" aria-label="Wishlist"><FavoriteBorderRoundedIcon /></Link>
+            <Link href="/wishlist" className="wish-link" aria-label={`Wishlist, ${wishlistCount} saved`}>
+              <FavoriteBorderRoundedIcon />
+              {wishlistCount > 0 && <b>{wishlistCount}</b>}
+            </Link>
             <Link href="/cart" className="bag-link" aria-label={`Shopping bag, ${cartCount} items`}><ShoppingBagOutlinedIcon /><span>Bag</span>{cartCount > 0 && <b>{cartCount}</b>}</Link>
             <button type="button" className="mobile-menu-button" aria-label={menuOpen ? 'Close menu' : 'Open menu'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>
               {menuOpen ? <CloseRoundedIcon /> : <MenuRoundedIcon />}
@@ -111,7 +155,9 @@ export default function Navbar() {
         .navigation-tools > a:hover { color:var(--accent); }
         .navigation-tools svg { font-size:1.17rem; }
         .bag-link { position:relative; gap:5px; font-size:.7rem; font-weight:850; letter-spacing:.07em; text-transform:uppercase; }
-        .bag-link b { min-width:16px; height:16px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:#fff; font-size:.56rem; }
+        .bag-link b, .wish-link b { min-width:16px; height:16px; display:grid; place-items:center; border-radius:50%; background:var(--accent); color:#fff; font-size:.56rem; }
+        .wish-link { position:relative; }
+        .wish-link b { position:absolute; top:-6px; right:-7px; }
         .mobile-menu-button { display:none; width:40px; height:40px; align-items:center; justify-content:center; border:1px solid rgba(26,26,46,.12); border-radius:11px; background:#fff; color:var(--c-navy); cursor:pointer; transition:background .2s ease, transform .2s ease; }
         .mobile-menu-button:hover { background:var(--hero-yellow); transform:translateY(-1px); }
         .fashion-menu-overlay { position:fixed; inset:0; z-index:55; background:rgba(15,14,35,.35); opacity:0; pointer-events:none; transition:opacity .25s ease; }
